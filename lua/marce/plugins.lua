@@ -18,31 +18,25 @@ local plugins = {
     "onsails/lspkind.nvim",
     'nvim-tree/nvim-web-devicons',
 
+    -- LSP support and completion.
+    "neovim/nvim-lspconfig",
+    "williamboman/mason.nvim",
+    "williamboman/mason-lspconfig.nvim",
+    "hrsh7th/nvim-cmp",
+    "hrsh7th/cmp-buffer",
+    "hrsh7th/cmp-path",
+    "hrsh7th/cmp-cmdline",
+    "saadparwaiz1/cmp_luasnip",
+    "hrsh7th/cmp-nvim-lsp",
+    "hrsh7th/cmp-nvim-lua",
+    "L3MON4D3/LuaSnip",
+    "rafamadriz/friendly-snippets",
+
     {
-        'VonHeikemen/lsp-zero.nvim',
-        dependencies = {
-            -- LSP Support
-            {'neovim/nvim-lspconfig'},
-            {'williamboman/mason.nvim'},
-            {'williamboman/mason-lspconfig.nvim'},
-
-            -- Autocompletion
-            {'hrsh7th/nvim-cmp'},
-            {'hrsh7th/cmp-buffer'},
-            {'hrsh7th/cmp-path'},
-            {'hrsh7th/cmp-cmdline'},
-            {'saadparwaiz1/cmp_luasnip'},
-            {'hrsh7th/cmp-nvim-lsp'},
-            {'hrsh7th/cmp-nvim-lua'},
-
-            -- Snippets
-            {'L3MON4D3/LuaSnip'},
-            {'rafamadriz/friendly-snippets'},
-        }
+        "nvim-treesitter/nvim-treesitter",
+        lazy = false,
+        build = ":TSUpdate",
     },
-
-    {'nvim-treesitter/nvim-treesitter', build = ':TSUpdate' },
-    "nvim-treesitter/playground",
 
     -- Tpope Madness!
     "tpope/vim-fugitive",
@@ -71,12 +65,9 @@ local plugins = {
     -- Insert/delete quotes, parens and the likes in pairs.
     "windwp/nvim-autopairs",
 
-    -- Integrate external tools (like black, flake8, and isort),
-    -- directly into Neovim's built-in LSP.
-    {
-        'jose-elias-alvarez/null-ls.nvim',
-        dependencies = { 'nvim-lua/plenary.nvim', 'neovim/nvim-lspconfig' }
-    },
+    -- Formatting and diagnostics from project-local command-line tools.
+    "stevearc/conform.nvim",
+    "mfussenegger/nvim-lint",
 
     {
       "folke/noice.nvim",
@@ -98,13 +89,6 @@ local plugins = {
         "sindrets/diffview.nvim",
         dependencies = { "nvim-lua/plenary.nvim" },
         cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory", "DiffviewRefresh", "DiffviewToggleFiles", "DiffviewFocusFiles" },
-    },
-
-    {
-        name = "marginalia",
-        dir = "~/projects/marginalia.nvim",
-        dependencies = { "sindrets/diffview.nvim" },
-        cmd = { "Review", "ReviewClose" },
     },
 
     {
