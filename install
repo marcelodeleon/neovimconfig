@@ -1,39 +1,77 @@
 #!/usr/bin/env bash
-mkdir -p ~/.config/nvim/plugin
-mkdir -p ~/.config/nvim/ftplugin
-mkdir -p ~/.config/nvim/lua/marce
+# Link this checkout into Neovim without replacing unrelated user files.
+set -euo pipefail
 
-get_configuration_files () {
-    if [[ "$OSTYPE" =~ ^darwin ]]; then
-        find -E . -regex ".*\.(vim$|lua$)" \
-            -not -path '*/draculapro/*' | cut -c3-
-    fi
-                                                                                                                                                                        if [[ "$OSTYPE" =~ ^linux ]]; then
-        find . -regextype egrep -regex ".*\.(vim$|lua$)" \
-            -not -path '*/draculapro/*' | cut -c3-
-    fi
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+nvim_config_root="$HOME/.config/nvim"
+theme_source="$repo_root/draculapro"
+theme_destination="$HOME/.local/share/nvim/site/pack/themes/start/dracula_pro"
+legacy_root="$HOME/.neovim"
+
+fail() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
 }
 
-# Make sure the after/plugin folder is created inside neovim config
-PLUGIN_FOLDER=~/.config/nvim/after/plugin
-if [ -f "$PLUGIN_FOLDER" ]; then
-    echo "After folder created".
-else
-    mkdir -p $PLUGIN_FOLDER
-fi
+is_managed_link() {
+  local destination="$1" source="$2" legacy_source="$3" target
+  target="$(readlink "$destination")"
+  [[ "$target" == "$source" || "$target" == "$legacy_source" || "$target" == "$repo_root"/* ]]
+}
 
-# Create symlinks for all configuration files so that they update automatically
-for f in $(get_configuration_files); do
-    echo $f
-    rm -rf ~/.config/nvim/$f
-    ln -s ~/.neovim/$f ~/.config/nvim/$f
-done
+link_configuration_file() {
+  local source="$1" relative_path="$2" destination="$nvim_config_root/$relative_path"
+  local legacy_source="$legacy_root/$relative_path"
 
-# Copy dracula pro theme if not already there
-THEME_FOLDER=~/.local/share/nvim/site/pack/themes/start/dracula_pro
-if [ -f "$THEME_FOLDER" ]; then
-    echo "Dracula pro theme exists."
-else 
-    mkdir -p ~/.local/share/nvim/site/pack/themes/start
-    cp -r ~/.neovim/draculapro $THEME_FOLDER
-fi
+  mkdir -p "$(dirname "$destination")"
+  if [[ -L "$destination" ]]; then
+    if [[ "$(readlink "$destination")" == "$source" ]]; then
+      printf 'Keeping %s\n' "$destination"
+      return
+    fi
+    if is_managed_link "$destination" "$source" "$legacy_source"; then
+      printf 'Updating managed link %s\n' "$destination"
+      rm "$destination"
+    else
+      fail "Refusing to replace unrelated symlink: $destination"
+    fi
+  elif [[ -e "$destination" ]]; then
+    fail "Refusing to replace existing file or directory: $destination"
+  fi
+
+  ln -s "$source" "$destination"
+  printf 'Linked %s\n' "$destination"
+}
+
+link_theme() {
+  [[ -d "$theme_source" ]] || fail "Dracula Pro theme was not found at $theme_source."
+  mkdir -p "$(dirname "$theme_destination")"
+
+  if [[ -L "$theme_destination" ]]; then
+    if [[ "$(readlink "$theme_destination")" == "$theme_source" ]]; then
+      printf 'Keeping Dracula Pro theme link\n'
+      return
+    fi
+    if is_managed_link "$theme_destination" "$theme_source" "$legacy_root/draculapro"; then
+      printf 'Updating managed Dracula Pro theme link\n'
+      rm "$theme_destination"
+    else
+      fail "Refusing to replace unrelated theme symlink: $theme_destination"
+    fi
+  elif [[ -e "$theme_destination" ]]; then
+    fail "Refusing to replace existing Dracula Pro theme at $theme_destination. Move it aside or replace it manually with a link to $theme_source."
+  fi
+
+  ln -s "$theme_source" "$theme_destination"
+  printf 'Linked Dracula Pro theme\n'
+}
+
+mkdir -p "$nvim_config_root/after/plugin" "$HOME/.vim/undodir"
+
+while IFS= read -r -d '' source; do
+  relative_path="${source#"$repo_root"/}"
+  link_configuration_file "$source" "$relative_path"
+done < <(find "$repo_root" -type f \( -name '*.vim' -o -name '*.lua' \) ! -path "$theme_source/*" -print0)
+
+link_theme
+printf 'Neovim configuration installed from %s\n' "$repo_root"

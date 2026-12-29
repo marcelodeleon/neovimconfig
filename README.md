@@ -7,8 +7,8 @@ A modular Neovim configuration built with Lua, featuring LSP support, fuzzy find
 - **LSP Support** - Full language server integration with autocompletion, diagnostics, and code actions
 - **Fuzzy Finding** - Telescope-powered file and text search with custom functions
 - **Git Integration** - Fugitive for Git operations with custom keybindings
-- **Modern Syntax Highlighting** - Treesitter-based parsing for accurate highlighting
-- **Formatting & Linting** - Automatic code formatting with Prettier, Black, and ESLint
+- **Modern Syntax Highlighting** - Neovim Tree-sitter parsing for accurate highlighting
+- **Formatting & Linting** - Project-aware formatting with Conform and diagnostics with nvim-lint
 - **Obsidian Integration** - Note-taking workflow with wiki-style links
 - **Tmux Navigation** - Seamless split navigation between Neovim and Tmux
 
@@ -18,22 +18,24 @@ A modular Neovim configuration built with Lua, featuring LSP support, fuzzy find
 
 - Neovim >= 0.9
 - Git
+- [tree-sitter-cli](https://github.com/tree-sitter/tree-sitter/tree/master/crates/cli) >= 0.26 (on macOS: `brew install tree-sitter-cli`)
 - [Dracula Pro](https://draculatheme.com/pro) theme (place in `draculapro/` directory)
 
 ### Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/.neovim.git ~/.neovim
+git clone git@github.com:marcelodeleon/neovimconfig.git ~/projects/neovimconfig
 
 # Run the install script
-cd ~/.neovim
+cd ~/projects/neovimconfig
 ./install
 ```
 
 The install script will:
-- Create symlinks from `~/.neovim` to `~/.config/nvim`
-- Copy Dracula Pro theme to the appropriate location
+- Create symlinks from `~/projects/neovimconfig` to `~/.config/nvim`
+- Create a symlink to the Dracula Pro theme at the appropriate runtime path
+- Preserve unrelated files and directories at managed destinations; move a reported conflict aside manually before retrying
 
 On first launch, lazy.nvim will automatically bootstrap and install all plugins.
 
@@ -53,7 +55,7 @@ Plugins are managed via [lazy.nvim](https://github.com/folke/lazy.nvim).
 
 | Language | Server | Features |
 |----------|--------|----------|
-| TypeScript/JavaScript | tsserver | Completion, diagnostics, go-to-definition |
+| TypeScript/JavaScript | ts_ls | Completion, diagnostics, go-to-definition |
 | Python | pyright | Type checking, completion, Poetry venv support |
 
 LSP servers are managed by Mason and auto-install on first run.
@@ -65,13 +67,17 @@ LSP servers are managed by Mason and auto-install on first run.
 
 ### Formatters & Linters
 
-| Tool | Language | Type |
-|------|----------|------|
-| Black | Python | Formatter |
-| isort | Python | Import sorter |
-| Prettier | JS/TS | Formatter |
-| Flake8 | Python | Linter |
-| ESLint | JS/TS | Linter |
+| Integration | Tool | Language | Type |
+|-------------|------|----------|------|
+| Conform | Black | Python | Formatter |
+| Conform | isort | Python | Import sorter |
+| Conform | Prettier | JS/TS | Formatter |
+| nvim-lint | Flake8 | Python | Linter |
+| nvim-lint | ESLint | JS/TS | Linter |
+
+Install these tools in the relevant project environment. Conform runs the
+configured formatter through `<leader>p`; nvim-lint runs the configured linter
+after a buffer is written.
 
 ## Key Mappings
 
@@ -95,7 +101,7 @@ LSP servers are managed by Mason and auto-install on first run.
 | `<leader>s` | Save file |
 | `<leader>w` | Close window |
 | `<leader>so` | Source current file |
-| `<leader>p` | Format with Prettier |
+| `<leader>p` | Format current buffer |
 
 ### LSP (when attached)
 
@@ -132,7 +138,7 @@ LSP servers are managed by Mason and auto-install on first run.
 ## Directory Structure
 
 ```
-~/.neovim/
+~/projects/neovimconfig/
 ├── init.lua                 # Entry point
 ├── install                  # Setup script
 ├── lua/marce/
@@ -143,7 +149,8 @@ LSP servers are managed by Mason and auto-install on first run.
 │   └── telescope.lua        # Telescope setup
 ├── after/plugin/
 │   ├── lsp.lua              # LSP configuration
-│   ├── null-ls.lua          # Formatters/linters
+│   ├── conform.lua          # Formatting configuration
+│   ├── lint.lua             # Linting configuration
 │   ├── treesitter.lua       # Syntax highlighting
 │   ├── telescope.lua        # Telescope keymaps
 │   ├── obsidian.lua         # Obsidian integration
@@ -190,7 +197,7 @@ Dracula Pro with custom fixes for:
 
 ### Treesitter errors
 
-Run `:TSUpdate` to update parsers, or `:TSInstall <language>` to install specific parsers.
+Run `:TSUpdate` to update parsers, or `:TSInstall <language>` to install a parser. Use `:InspectTree` to inspect the parsed syntax tree and `:Inspect` to inspect highlight groups.
 
 ## License
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a personal Neovim configuration repository using Lua. The configuration uses `lazy.nvim` as the plugin manager and is structured with a modular approach. The repository is stored at `~/.neovim` and symlinked to `~/.config/nvim` via the `install` script.
+This is a personal Neovim configuration repository using Lua. The configuration uses `lazy.nvim` as the plugin manager and is structured with a modular approach. The canonical checkout is `~/projects/neovimconfig`, and the `install` script symlinks its configuration files into `~/.config/nvim`.
 
 ## Installation & Setup
 
@@ -13,7 +13,7 @@ This is a personal Neovim configuration repository using Lua. The configuration 
 ./install
 ```
 
-This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs the Dracula Pro theme to the appropriate location (`~/.local/share/nvim/site/pack/themes/start/dracula_pro`).
+This script creates symlinks from `~/projects/neovimconfig` to `~/.config/nvim` and links the Dracula Pro theme at `~/.local/share/nvim/site/pack/themes/start/dracula_pro`.
 
 **Plugin management:**
 - Plugins are managed by `lazy.nvim` (auto-bootstrapped in `lua/marce/plugins.lua:1-13`)
@@ -22,7 +22,7 @@ This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs t
 
 **LSP setup:**
 - LSP servers are managed via Mason (`after/plugin/lsp.lua`)
-- Currently configured servers: `tsserver` (TypeScript) and `pyright` (Python)
+- Currently configured servers: `ts_ls` (TypeScript) and `pyright` (Python)
 - Mason auto-installs these servers on first run
 - To add a new language server, add it to `ensure_installed` in `after/plugin/lsp.lua:7`
 
@@ -48,9 +48,10 @@ This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs t
 - `telescope.lua` - Telescope setup and custom helper functions
 
 **Plugin configurations** (`after/plugin/`):
-- `lsp.lua` - LSP Zero setup with Mason, completion, and LSP keybindings
-- `treesitter.lua` - Treesitter configuration for syntax highlighting
-- `null-ls.lua` - Formatting and linting (black, prettier, flake8, eslint)
+- `lsp.lua` - Native LSP setup with Mason, completion, and LSP keybindings
+- `treesitter.lua` - Native Tree-sitter parser installation and highlighting
+- `conform.lua` - Formatting (isort, Black, Prettier)
+- `lint.lua` - Diagnostics (Flake8, ESLint)
 - `obsidian.lua` - Obsidian vault integration for note-taking
 - `telescope.lua` - Telescope keybindings (separate from config)
 - `noice.lua` - Enhanced UI for messages, cmdline, and popupmenu
@@ -68,13 +69,13 @@ This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs t
 - Theme files are excluded from the install script (`install:9`)
 
 **LSP Configuration:**
-- Uses `lsp-zero.nvim` preset for simplified setup
-- Mason auto-configures installed servers via `setup_handlers`
-- Custom keybindings on LSP attach (gd, K, [d, ]d, etc.) in `after/plugin/lsp.lua:50-63`
+- Uses Neovim's native LSP configuration API with Mason for server installation
+- Pyright and ts_ls are explicitly enabled after configuration
+- Custom keybindings attach to each LSP buffer in `after/plugin/lsp.lua`
 
 **Python Integration:**
 - Respects `VIRTUAL_ENV` for Python host program (`lua/marce/set.lua:31-33`)
-- Configured with pyright LSP, black formatter, flake8 linter, and isort
+- Configured with Pyright LSP, isort and Black formatters, and Flake8 diagnostics
 
 **Obsidian Integration:**
 - Vault location: `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notes/second-brain`
@@ -103,9 +104,9 @@ This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs t
 - Add function to `lua/marce/telescope.lua` (see `M.edit_neovim()` as example)
 - Add keymap in `after/plugin/telescope.lua`
 
-**Formatting:**
-- `<leader>p` - Run prettier on current buffer
-- null-ls auto-formats on save (configured in `after/plugin/null-ls.lua`)
+**Formatting and linting:**
+- `<leader>p` - Format the current buffer with Conform
+- nvim-lint runs configured linters after a buffer is written
 
 ## Key Mappings
 
@@ -141,4 +142,5 @@ This script creates symlinks from `~/.neovim` to `~/.config/nvim` and installs t
 - Undo files persist at `~/.vim/undodir` (ensure directory exists)
 - Clipboard integration uses system clipboard (`unnamed`)
 - Color column set at 88 characters (Python convention)
-- Treesitter parsers auto-install on buffer enter for: lua, python, typescript, markdown
+- Tree-sitter parsers are ensured at startup for: lua, python, javascript, typescript, tsx, markdown, markdown_inline; this requires `tree-sitter-cli` >= 0.26 on `PATH`
+- Use Neovim's built-in `:InspectTree`, `:Inspect`, and `:EditQuery` tools instead of the removed playground plugin

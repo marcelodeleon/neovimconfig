@@ -97,7 +97,7 @@ end
 
 function M.edit_neovim()
     require('telescope.builtin').git_files {
-        cwd = "~/.neovim",
+        cwd = vim.fn.expand("~/projects/neovimconfig"),
         prompt_title = "~ Neovim Configuration ~",
         height = 10,
         layout_strategy = 'horizontal',

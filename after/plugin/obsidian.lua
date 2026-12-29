@@ -5,7 +5,7 @@ require("obsidian").setup({
   workspaces = {
     {
       name = "second-brain",
-      path = "/Users/marcelodeleon/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notes/second-brain",
+      path = vim.fn.expand("~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notes/second-brain"),
     },
   },
   completion = {

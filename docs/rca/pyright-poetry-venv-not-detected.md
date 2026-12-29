@@ -119,7 +119,7 @@ $ poetry env info --path
 
 ### Step 1: Add Poetry Venv Detection Function
 
-Add this function to your LSP configuration file (e.g., `~/.neovim/lua/plugins/lsp.lua`):
+Add this function to your LSP configuration file (for example, `~/projects/neovimconfig/after/plugin/lsp.lua`):
 
 ```lua
 -- Detect Poetry virtualenv dynamically
